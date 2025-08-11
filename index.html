@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Chat Simulation Template</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-indicator {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .progress-bar {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Configuration Section -->
+        <div id="config-section" class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">🔧 Simulation Configuration</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">AI Endpoint URL:</label>
+                    <input type="text" id="endpoint-url" placeholder="https://your-ai-endpoint.com/v1/chat/completions" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">API Key:</label>
+                    <input type="password" id="api-key" placeholder="Enter your API key" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Model Name:</label>
+                    <input type="text" id="model-name" placeholder="e.g., gpt-3.5-turbo, granite-3-3-8b-instruct" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Scenario Config File:</label>
+                    <input type="file" id="config-file" accept=".json" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="mt-4 flex gap-4 flex-wrap">
+                <button onclick="loadConfiguration()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    Load Scenario
+                </button>
+                <button onclick="testConnection()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    Test AI Connection
+                </button>
+                <button onclick="useDefaultScenario()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                    Use Demo Scenario
+                </button>
+            </div>
+            <div id="config-status" class="mt-2 text-sm"></div>
+        </div>
+
+        <!-- Scenario Overview -->
+        <div id="scenario-overview" class="bg-white rounded-xl shadow-lg p-6 mb-6 hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 -m-6 mb-6 rounded-t-xl">
+                <h1 id="scenario-title" class="text-2xl font-bold">Scenario Title</h1>
+                <p id="scenario-description" class="text-blue-100 mt-2">Scenario description will appear here</p>
+            </div>
+            
+            <div id="scenario-objectives" class="mb-4">
+                <h3 class="font-bold text-lg text-gray-800 mb-2">Learning Objectives:</h3>
+                <ul id="objectives-list" class="list-disc ml-5 text-gray-600">
+                    <!-- Objectives will be populated here -->
+                </ul>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="startSimulation()" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                    Start Simulation
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Simulation Interface -->
+        <div id="chat-simulation" class="bg-white rounded-xl shadow-lg overflow-hidden hidden">
+            <!-- Phase Header -->
+            <div class="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 id="current-phase-title" class="text-lg font-bold">Current Phase</h4>
+                        <p id="current-phase-objective" class="text-green-100 text-sm">Phase objective</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm opacity-75">Progress</div>
+                        <div id="phase-progress" class="text-lg font-bold">1/5</div>
+                    </div>
+                </div>
+                <div class="mt-2 bg-white bg-opacity-20 rounded-full h-2">
+                    <div id="progress-bar" class="bg-white h-2 rounded-full progress-bar" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="p-6">
+                <div class="bg-gray-50 border-l-4 border-green-400 rounded-r-lg p-5 mb-4">
+                    <div class="flex items-start mb-4">
+                        <div id="simulation-icon" class="text-green-500 text-2xl mr-3">💬</div>
+                        <div class="flex-1">
+                            <h4 id="simulation-title" class="text-lg font-bold text-green-800">Interactive Simulation</h4>
+                            <p id="simulation-subtitle" class="text-green-600 text-sm">Navigate through the conversation phases</p>
+                        </div>
+                    </div>
+                    
+                    <div id="chat-messages" class="space-y-3 max-h-96 overflow-y-auto mb-4 bg-white rounded-lg p-4">
+                        <!-- Chat messages appear here -->
+                    </div>
+                    
+                    <div class="flex gap-3" id="chat-input-area">
+                        <input type="text" id="user-input" placeholder="Type your response..." 
+                               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <button id="send-message" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                            Send
+                        </button>
+                        <button id="get-hint" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm">
+                            💡 Hint
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Phase Analysis Section -->
+                <div id="phase-analysis" class="hidden">
+                    <div class="bg-blue-50 border-l-4 border-blue-400 rounded-r-lg p-5 mb-4">
+                        <div class="flex items-start mb-4">
+                            <div class="text-blue-500 text-2xl mr-3">📊</div>
+                            <div class="flex-1">
+                                <h4 class="text-lg font-bold text-blue-800">Phase Analysis</h4>
+                                <p class="text-blue-600 text-sm">Performance evaluation for this phase</p>
+                            </div>
+                        </div>
+                        
+                        <div id="analysis-content" class="space-y-4">
+                            <!-- Analysis content will be inserted here -->
+                        </div>
+                        
+                        <div class="flex gap-3 mt-4">
+                            <button id="continue-next-phase" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                                Continue to Next Phase
+                            </button>
+                            <button id="retry-phase" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm">
+                                Retry This Phase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Results Section -->
+                <div id="final-results" class="hidden">
+                    <div class="bg-purple-50 border-l-4 border-purple-400 rounded-r-lg p-5 mb-4">
+                        <div class="flex items-start mb-4">
+                            <div class="text-purple-500 text-2xl mr-3">🏆</div>
+                            <div class="flex-1">
+                                <h4 class="text-lg font-bold text-purple-800">Simulation Complete</h4>
+                                <p class="text-purple-600 text-sm">Final performance summary and recommendations</p>
+                            </div>
+                        </div>
+                        
+                        <div id="final-content" class="space-y-4">
+                            <!-- Final analysis content will be inserted here -->
+                        </div>
+                        
+                        <div class="flex gap-3 mt-4">
+                            <button id="restart-simulation" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">
+                                Try Again
+                            </button>
+                            <button id="new-scenario" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm">
+                                Load New Scenario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Configuration
+        let simulationConfig = {
+            apiEndpoint: '',
+            apiKey: '',
+            modelName: '',
+            scenario: null
+        };
+
+        // Simulation State
+        let currentPhaseIndex = 0;
+        let phaseResponseCount = 0;
+        let conversationHistory = [];
+        let currentPhase = null;
+
+        // Default demo scenario for testing
+        const demoScenario = {
+            "title": "Customer Service Simulation",
+            "description": "Practice handling a customer complaint about a delayed order",
+            "type": "customer_service",
+            "objectives": [
+                "Listen actively and show empathy",
+                "Gather relevant information",
+                "Provide a solution or next steps",
+                "Maintain professional tone throughout"
+            ],
+            "simulationSettings": {
+                "icon": "🎧",
+                "title": "Customer Service Training",
+                "subtitle": "Handle customer interactions professionally",
+                "userRole": "Customer Service Representative",
+                "aiRole": "Frustrated Customer"
+            },
+            "phases": [
+                {
+                    "id": "initial_contact",
+                    "title": "Phase 1: Initial Contact",
+                    "objective": "Listen to the customer's concern and show empathy",
+                    "maxResponses": 4,
+                    "aiPrompt": "You are a frustrated customer whose online order was supposed to arrive yesterday but hasn't shown up. You need the items for an important event tomorrow. Be upset but willing to work with a helpful representative. Start angry but calm down if treated well. Keep responses realistic and conversational (2-3 sentences).",
+                    "successCriteria": [
+                        "Acknowledged customer frustration",
+                        "Asked clarifying questions",
+                        "Showed empathy and understanding",
+                        "Maintained professional tone"
+                    ],
+                    "startingMessage": "Hi, I'm calling because my order was supposed to be delivered yesterday and it never showed up. I really need these items for tomorrow!"
+                },
+                {
+                    "id": "information_gathering",
+                    "title": "Phase 2: Information Gathering",
+                    "objective": "Collect necessary details to resolve the issue",
+                    "maxResponses": 4,
+                    "aiPrompt": "You're still concerned but appreciate that someone is trying to help. Provide order details when asked. Your order number is ORD-12345. You're worried because you need the items (decorations for a birthday party) by tomorrow evening. Be cooperative but express your time concern.",
+                    "successCriteria": [
+                        "Asked for order number/details",
+                        "Confirmed delivery address",
+                        "Understood urgency of timeline",
+                        "Gathered relevant information systematically"
+                    ],
+                    "startingMessage": "I appreciate you looking into this. I'm just really worried because I need these decorations for my daughter's birthday party tomorrow."
+                },
+                {
+                    "id": "solution_offering",
+                    "title": "Phase 3: Solution Development",
+                    "objective": "Present options and work toward resolution",
+                    "maxResponses": 4,
+                    "aiPrompt": "You're feeling more hopeful now that the representative is actively helping. Be open to reasonable solutions but express concern about timing. If they offer expedited shipping or store pickup, show interest. If they offer just a refund, express that you still need the items.",
+                    "successCriteria": [
+                        "Presented clear options",
+                        "Explained next steps",
+                        "Addressed timing concerns",
+                        "Confirmed customer understanding"
+                    ],
+                    "startingMessage": "Okay, so what can we do to fix this? I really need those decorations by tomorrow evening."
+                },
+                {
+                    "id": "resolution",
+                    "title": "Phase 4: Resolution & Follow-up",
+                    "objective": "Finalize solution and ensure customer satisfaction",
+                    "maxResponses": 3,
+                    "aiPrompt": "You're satisfied with a good solution and appreciate the help you've received. If they've arranged expedited delivery or store pickup, express gratitude. Ask for confirmation details and thank them for their assistance. End on a positive note.",
+                    "successCriteria": [
+                        "Confirmed final resolution",
+                        "Provided reference numbers/confirmation",
+                        "Ensured customer satisfaction",
+                        "Offered additional assistance"
+                    ],
+                    "startingMessage": "That sounds like it will work! Can you confirm the details of what we've arranged?"
+                }
+            ]
+        };
+
+        // UI Elements
+        const configSection = document.getElementById('config-section');
+        const scenarioOverview = document.getElementById('scenario-overview');
+        const chatSimulation = document.getElementById('chat-simulation');
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const configStatus = document.getElementById('config-status');
+
+        function showStatus(message, type) {
+            const colors = {
+                success: 'text-green-600',
+                error: 'text-red-600', 
+                info: 'text-blue-600'
+            };
+            configStatus.innerHTML = `<span class="${colors[type]}">${message}</span>`;
+        }
+
+        async function testConnection() {
+            const endpoint = document.getElementById('endpoint-url').value;
+            const apiKey = document.getElementById('api-key').value;
+            const model = document.getElementById('model-name').value;
+            
+            if (!endpoint || !apiKey || !model) {
+                showStatus('Please fill in all AI configuration fields', 'error');
+                return;
+            }
+
+            showStatus('Testing connection...', 'info');
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: [{ role: 'user', content: 'Hello' }],
+                        max_tokens: 5
+                    })
+                });
+
+                if (response.ok) {
+                    showStatus('✅ Connection successful!', 'success');
+                    simulationConfig.apiEndpoint = endpoint;
+                    simulationConfig.apiKey = apiKey;
+                    simulationConfig.modelName = model;
+                } else {
+                    const errorText = await response.text();
+                    showStatus(`❌ Connection failed: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        function loadConfiguration() {
+            const fileInput = document.getElementById('config-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showStatus('Please select a configuration file', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const config = JSON.parse(e.target.result);
+                    simulationConfig.scenario = config;
+                    displayScenarioOverview(config);
+                    showStatus('✅ Scenario loaded successfully!', 'success');
+                } catch (error) {
+                    showStatus('❌ Invalid configuration file format', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function useDefaultScenario() {
+            simulationConfig.scenario = demoScenario;
+            displayScenarioOverview(demoScenario);
+            showStatus('✅ Demo scenario loaded!', 'success');
+        }
+
+        function displayScenarioOverview(scenario) {
+            document.getElementById('scenario-title').textContent = scenario.title;
+            document.getElementById('scenario-description').textContent = scenario.description;
+            
+            const objectivesList = document.getElementById('objectives-list');
+            objectivesList.innerHTML = '';
+            scenario.objectives.forEach(objective => {
+                const li = document.createElement('li');
+                li.textContent = objective;
+                objectivesList.appendChild(li);
+            });
+            
+            scenarioOverview.classList.remove('hidden');
+        }
+
+        function startSimulation() {
+            if (!simulationConfig.scenario) {
+                showStatus('Please load a scenario first', 'error');
+                return;
+            }
+
+            if (!simulationConfig.apiEndpoint) {
+                showStatus('Please configure and test AI connection first', 'error');
+                return;
+            }
+
+            // Hide other sections and show simulation
+            configSection.classList.add('hidden');
+            scenarioOverview.classList.add('hidden');
+            chatSimulation.classList.remove('hidden');
+
+            // Initialize simulation
+            initializeSimulation();
+        }
+
+        function initializeSimulation() {
+            currentPhaseIndex = 0;
+            phaseResponseCount = 0;
+            conversationHistory = [];
+            chatMessages.innerHTML = '';
+
+            // Configure UI based on scenario
+            const settings = simulationConfig.scenario.simulationSettings;
+            document.getElementById('simulation-icon').textContent = settings.icon;
+            document.getElementById('simulation-title').textContent = settings.title;
+            document.getElementById('simulation-subtitle').textContent = settings.subtitle;
+
+            // Start first phase
+            startPhase(0);
+
+            // Set up event handlers
+            document.getElementById('send-message').onclick = sendMessage;
+            document.getElementById('get-hint').onclick = getHint;
+            document.getElementById('continue-next-phase').onclick = continueToNextPhase;
+            document.getElementById('retry-phase').onclick = retryPhase;
+            document.getElementById('restart-simulation').onclick = restartSimulation;
+            document.getElementById('new-scenario').onclick = loadNewScenario;
+
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        }
+
+        function startPhase(phaseIndex) {
+            if (phaseIndex >= simulationConfig.scenario.phases.length) {
+                showFinalResults();
+                return;
+            }
+
+            currentPhase = simulationConfig.scenario.phases[phaseIndex];
+            phaseResponseCount = 0;
+
+            // Update phase header
+            document.getElementById('current-phase-title').textContent = currentPhase.title;
+            document.getElementById('current-phase-objective').textContent = currentPhase.objective;
+            document.getElementById('phase-progress').textContent = `${phaseResponseCount}/${currentPhase.maxResponses}`;
+
+            // Update progress bar
+            const progressPercent = ((phaseIndex + 1) / simulationConfig.scenario.phases.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Add initial AI message
+            addMessage('ai', currentPhase.startingMessage);
+
+            // Show/hide appropriate sections
+            document.getElementById('phase-analysis').classList.add('hidden');
+            document.getElementById('final-results').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.remove('hidden');
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            if (phaseResponseCount >= currentPhase.maxResponses) {
+                alert(`Phase complete! Maximum of ${currentPhase.maxResponses} responses reached.`);
+                return;
+            }
+
+            addMessage('user', message);
+            userInput.value = '';
+            conversationHistory.push({ role: 'user', content: message });
+            phaseResponseCount++;
+
+            document.getElementById('phase-progress').textContent = `${phaseResponseCount}/${currentPhase.maxResponses}`;
+
+            try {
+                showTypingIndicator();
+                const aiResponse = await getAIResponse(message);
+                removeTypingIndicator();
+                
+                addMessage('ai', aiResponse);
+                conversationHistory.push({ role: 'assistant', content: aiResponse });
+
+                if (phaseResponseCount >= currentPhase.maxResponses) {
+                    setTimeout(() => {
+                        endPhase();
+                    }, 1000);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('system', `Error: ${error.message}`);
+            }
+        }
+
+        async function getAIResponse(userMessage) {
+            const systemPrompt = `${currentPhase.aiPrompt}
+
+            Simulation Context: ${simulationConfig.scenario.description}
+            Current Phase: ${currentPhase.objective}
+            Your Role: ${simulationConfig.scenario.simulationSettings.aiRole}
+            User Role: ${simulationConfig.scenario.simulationSettings.userRole}
+            
+            This is exchange ${phaseResponseCount} of ${currentPhase.maxResponses} in this phase.`;
+
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                ...conversationHistory.slice(-6),
+                { role: 'user', content: userMessage }
+            ];
+
+            const response = await fetch(simulationConfig.apiEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${simulationConfig.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: simulationConfig.modelName,
+                    messages: messages,
+                    max_tokens: 200,
+                    temperature: 0.7
+                })
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`AI Error: ${response.status} - ${errorText}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        function addMessage(sender, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} mb-3`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                sender === 'user' 
+                    ? 'bg-blue-500 text-white' 
+                    : sender === 'ai'
+                    ? 'bg-gray-200 text-gray-800'
+                    : 'bg-red-100 text-red-800'
+            }`;
+            
+            const label = document.createElement('div');
+            label.className = 'text-xs font-medium mb-1 opacity-75';
+            label.textContent = sender === 'user' 
+                ? simulationConfig.scenario.simulationSettings.userRole 
+                : sender === 'ai'
+                ? simulationConfig.scenario.simulationSettings.aiRole
+                : 'System';
+            
+            const message = document.createElement('div');
+            message.textContent = content;
+            
+            bubble.appendChild(label);
+            bubble.appendChild(message);
+            messageDiv.appendChild(bubble);
+            chatMessages.appendChild(messageDiv);
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'flex justify-start mb-3';
+            indicator.innerHTML = `
+                <div class="bg-gray-200 text-gray-600 px-4 py-2 rounded-lg">
+                    <div class="flex items-center">
+                        <div class="text-xs font-medium mr-2">${simulationConfig.scenario.simulationSettings.aiRole} is typing</div>
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
+                            <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        async function endPhase() {
+            document.getElementById('chat-input-area').classList.add('hidden');
+            document.getElementById('phase-analysis').classList.remove('hidden');
+            
+            await generatePhaseAnalysis();
+        }
+
+        async function generatePhaseAnalysis() {
+            const analysisContent = document.getElementById('analysis-content');
+            analysisContent.innerHTML = '<div class="animate-pulse text-blue-600">🤖 Analyzing performance...</div>';
+            
+            try {
+                const phaseMessages = conversationHistory.slice(-(phaseResponseCount * 2)).filter(msg => msg.role === 'user');
+                const userResponses = phaseMessages.map(msg => msg.content).join('\n');
+                
+                const analysisPrompt = `
+                    You are an expert instructor analyzing a simulation performance.
+                    
+                    Simulation Type: ${simulationConfig.scenario.type}
+                    Phase: ${currentPhase.title}
+                    Objective: ${currentPhase.objective}
+                    Success Criteria: ${currentPhase.successCriteria.join(', ')}
+                    
+                    User's responses in this phase:
+                    ${userResponses}
+                    
+                    Provide analysis with:
+                    1. GRADE (A-F) for this phase
+                    2. What they did well (2-3 points)
+                    3. Areas for improvement (2-3 points)
+                    4. Specific suggestions for better approaches
+                    
+                    Format as HTML with clear sections.
+                `;
+                
+                const analysis = await getAnalysis(analysisPrompt);
+                analysisContent.innerHTML = analysis;
+                
+            } catch (error) {
+                analysisContent.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="font-bold text-lg">Phase ${currentPhaseIndex + 1} Complete</div>
+                        <div class="bg-yellow-100 p-3 rounded">
+                            <p><strong>Objective:</strong> ${currentPhase.objective}</p>
+                            <p class="mt-2"><strong>Success Criteria:</strong></p>
+                            <ul class="list-disc ml-5">
+                                ${currentPhase.successCriteria.map(criteria => `<li>${criteria}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <p class="text-sm text-gray-600">(AI analysis unavailable)</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function getAnalysis(prompt) {
+            const response = await fetch(simulationConfig.apiEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${simulationConfig.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: simulationConfig.modelName,
+                    messages: [{ role: 'user', content: prompt }],
+                    max_tokens: 400,
+                    temperature: 0.3
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Analysis failed: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        async function getHint() {
+            try {
+                const hintPrompt = `
+                    You are a helpful instructor. The user is in this simulation phase:
+                    
+                    Phase: ${currentPhase.title}
+                    Objective: ${currentPhase.objective}
+                    
+                    Recent conversation:
+                    ${conversationHistory.slice(-4).map(msg => 
+                        `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
+                    ).join('\n')}
+                    
+                    Provide a brief, helpful hint (1-2 sentences) about what the user should focus on next.
+                `;
+                
+                const hint = await getAnalysis(hintPrompt);
+                
+                const overlay = document.createElement('div');
+                overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                overlay.innerHTML = `
+                    <div class="bg-white rounded-lg p-6 max-w-md m-4">
+                        <h3 class="text-lg font-bold text-gray-800 mb-3">💡 Hint</h3>
+                        <div class="text-gray-700">${hint}</div>
+                        <button onclick="this.parentElement.parentElement.remove()" 
+                                class="mt-4 px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700">
+                            Got it!
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+                
+            } catch (error) {
+                alert('Hint unavailable: ' + error.message);
+            }
+        }
+
+        function continueToNextPhase() {
+            currentPhaseIndex++;
+            document.getElementById('phase-analysis').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.remove('hidden');
+            startPhase(currentPhaseIndex);
+        }
+
+        function retryPhase() {
+            phaseResponseCount = 0;
+            const messagesToKeep = conversationHistory.length - (phaseResponseCount * 2);
+            conversationHistory = conversationHistory.slice(0, messagesToKeep);
+            
+            chatMessages.innerHTML = '';
+            conversationHistory.forEach(msg => {
+                addMessage(msg.role === 'user' ? 'user' : 'ai', msg.content);
+            });
+            
+            document.getElementById('phase-analysis').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.remove('hidden');
+            startPhase(currentPhaseIndex);
+        }
+
+        async function showFinalResults() {
+            document.getElementById('chat-input-area').classList.add('hidden');
+            document.getElementById('final-results').classList.remove('hidden');
+            
+            const finalContent = document.getElementById('final-content');
+            finalContent.innerHTML = '<div class="animate-pulse text-purple-600">🤖 Generating final analysis...</div>';
+            
+            try {
+                const finalPrompt = `
+                    Provide a comprehensive evaluation of this simulation:
+                    
+                    Simulation: ${simulationConfig.scenario.title}
+                    Type: ${simulationConfig.scenario.type}
+                    
+                    Completed phases:
+                    ${simulationConfig.scenario.phases.map((phase, i) => `${i+1}. ${phase.title}`).join('\n')}
+                    
+                    Provide:
+                    1. Overall grade (A-F)
+                    2. Key strengths demonstrated
+                    3. Main areas for improvement
+                    4. Recommendations for continued learning
+                    
+                    Format as HTML with clear sections.
+                `;
+                
+                const finalAnalysis = await getAnalysis(finalPrompt);
+                finalContent.innerHTML = finalAnalysis;
+                
+            } catch (error) {
+                finalContent.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="font-bold text-xl">🏆 Simulation Complete!</div>
+                        <div class="bg-purple-100 p-4 rounded">
+                            <p><strong>You completed all ${simulationConfig.scenario.phases.length} phases:</strong></p>
+                            <ol class="list-decimal ml-5 mt-2">
+                                ${simulationConfig.scenario.phases.map(phase => `<li>${phase.title}</li>`).join('')}
+                            </ol>
+                        </div>
+                        <p class="text-sm text-gray-600">(AI analysis unavailable)</p>
+                    </div>
+                `;
+            }
+        }
+
+        function restartSimulation() {
+            currentPhaseIndex = 0;
+            phaseResponseCount = 0;
+            conversationHistory = [];
+            chatMessages.innerHTML = '';
+            
+            document.getElementById('phase-analysis').classList.add('hidden');
+            document.getElementById('final-results').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.remove('hidden');
+            
+            startPhase(0);
+        }
+
+        function loadNewScenario() {
+            chatSimulation.classList.add('hidden');
+            configSection.classList.remove('hidden');
+            scenarioOverview.classList.add('hidden');
+            
+            simulationConfig.scenario = null;
+            currentPhaseIndex = 0;
+            phaseResponseCount = 0;
+            conversationHistory = [];
+        }
+    </script>
+</body>
+</html>

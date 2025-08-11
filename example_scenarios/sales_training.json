@@ -1,0 +1,91 @@
+{
+    "title": "Enterprise Software Sales Simulation",
+    "description": "Practice selling enterprise software solutions to a skeptical IT Director",
+    "type": "sales_training",
+    "objectives": [
+        "Build rapport and trust with technical buyers",
+        "Identify pain points and business needs",
+        "Present solutions that address specific challenges",
+        "Handle technical objections professionally",
+        "Secure commitment for next steps"
+    ],
+    "simulationSettings": {
+        "icon": "💼",
+        "title": "Enterprise Sales Training",
+        "subtitle": "Navigate complex B2B sales conversations",
+        "userRole": "Sales Representative",
+        "aiRole": "IT Director"
+    },
+    "phases": [
+        {
+            "id": "rapport_building",
+            "title": "Phase 1: Rapport & Discovery",
+            "objective": "Build trust and understand the customer's situation",
+            "maxResponses": 5,
+            "aiPrompt": "You are an IT Director at a mid-size company. You're busy, slightly skeptical of salespeople, but professional. You have budget constraints and a small team. Be initially guarded but warm up to genuine interest in your challenges. Don't reveal everything at once - make them earn the information through good questions. React positively to empathy and business focus, negatively to feature dumps or pushy tactics.",
+            "successCriteria": [
+                "Asked about business challenges",
+                "Showed genuine interest in customer's role",
+                "Avoided immediate product pitching",
+                "Built professional rapport"
+            ],
+            "startingMessage": "Thanks for coming in. I have about 20 minutes before my next meeting. What can you tell me about your solution?"
+        },
+        {
+            "id": "needs_analysis",
+            "title": "Phase 2: Technical Deep Dive",
+            "objective": "Understand current infrastructure and pain points",
+            "maxResponses": 5,
+            "aiPrompt": "Now that some rapport is built, you can discuss technical details. You're running legacy systems that are becoming hard to maintain. Your team is stretched thin managing multiple technologies. You're interested in consolidation but worried about disruption and training time. Be specific about your current environment when asked good questions.",
+            "successCriteria": [
+                "Asked about current technology stack",
+                "Explored team structure and skills",
+                "Identified specific pain points",
+                "Discussed budget and timeline constraints"
+            ],
+            "startingMessage": "Since you seem to understand our industry, let me tell you about our current setup and the challenges we're facing..."
+        },
+        {
+            "id": "solution_presentation",
+            "title": "Phase 3: Solution Positioning",
+            "objective": "Present relevant capabilities and value proposition",
+            "maxResponses": 5,
+            "aiPrompt": "You're now engaged and want to understand how their solution addresses your specific needs. Challenge generic benefits - ask for specific examples. Show interest when they connect features to your pain points. Push back if they focus on irrelevant capabilities. Ask 'how' and 'what if' questions.",
+            "successCriteria": [
+                "Presented features relevant to identified needs",
+                "Connected capabilities to business value",
+                "Provided specific examples or use cases",
+                "Addressed technical feasibility questions"
+            ],
+            "startingMessage": "Okay, so how exactly would your solution help with the integration challenges I mentioned?"
+        },
+        {
+            "id": "objection_handling",
+            "title": "Phase 4: Concerns & Objections",
+            "objective": "Address technical and business concerns",
+            "maxResponses": 4,
+            "aiPrompt": "You're interested but have legitimate concerns: implementation complexity, training requirements, integration with existing systems, total cost of ownership, and vendor lock-in. Bring up these concerns realistically. Be willing to be convinced by good answers backed with evidence or references.",
+            "successCriteria": [
+                "Addressed implementation concerns",
+                "Discussed training and support options",
+                "Provided evidence or references",
+                "Built confidence in the solution"
+            ],
+            "startingMessage": "This sounds promising, but I have some concerns about implementation. How complex is this to deploy in our environment?"
+        },
+        {
+            "id": "next_steps",
+            "title": "Phase 5: Moving Forward",
+            "objective": "Secure commitment for advancement",
+            "maxResponses": 3,
+            "aiPrompt": "You're convinced this could work and want to move forward, but you need to involve your team and get budget approval. Be collaborative about next steps. You want a technical demo for your team and need help building a business case for your CFO. Discuss timeline - you have a budget cycle coming up.",
+            "successCriteria": [
+                "Secured demo or proof-of-concept commitment",
+                "Identified key stakeholders to involve",
+                "Discussed budget and approval process",
+                "Established clear timeline and next steps"
+            ],
+            "startingMessage": "Alright, I think this could work for us. What would be the best way to move this forward with my team?"
+        }
+    ]
+}
