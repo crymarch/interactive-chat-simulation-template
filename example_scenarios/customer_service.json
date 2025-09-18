@@ -73,5 +73,20 @@
             ],
             "startingMessage": "That sounds fair. Can you confirm what will happen next and when I'll see this resolved on my account?"
         }
-    ]
+    ],
+    "nodes": {
+        "pre_assessment": {
+            "text": "<strong>Difficult Customer Interaction</strong><br><br><strong>Pre-assessment</strong><br><br>You're about to handle a customer service call with an upset customer who has a billing dispute. The customer is angry about a $200 increase in their bill and feels they're being taken advantage of. Choose your approach:<br><br><strong>Approach A: Empathy First</strong> Start by acknowledging their frustration and showing genuine concern before gathering details.<br><br><strong>Approach B: Information Gathering</strong> Focus on quickly collecting account details and understanding the specific charges.<br><br><strong>Approach C: Solution-Oriented</strong> Immediately work toward finding a resolution while managing their emotions.",
+            "choices": [
+                { "text": "Choose Approach A: Empathy First", "next": "ai_mode", "choiceId": "empathy_approach" },
+                { "text": "Choose Approach B: Information Gathering", "next": "ai_mode", "choiceId": "information_approach" },
+                { "text": "Choose Approach C: Solution-Oriented", "next": "ai_mode", "choiceId": "solution_approach" }
+            ]
+        },
+        "ai_mode": {
+            "text": "Perfect! You've chosen your customer service approach. Now let's start handling the customer's billing dispute.",
+            "aiConversation": true,
+            "choices": []
+        }
+    }
 }

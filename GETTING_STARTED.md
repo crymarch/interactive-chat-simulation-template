@@ -5,37 +5,34 @@
 ### Step 1: Open the Template
 1. Navigate to the `interactive-chat-simulation-template` folder
 2. Double-click `index.html` to open it in your web browser
-3. You'll see the configuration interface
+3. You'll see the scenario selection interface
 
-### Step 2: Configure AI Connection
-1. **Endpoint URL**: Enter your AI service endpoint
+### Step 2: Configure AI Connection (Optional)
+The template now automatically loads example scenarios. If you want to use AI features:
+
+1. **API Endpoint URL**: Enter your AI service endpoint
    - OpenAI: `https://api.openai.com/v1/chat/completions`
-   - Red Hat AI: Your specific endpoint URL
    - Other services: Check their documentation
 
 2. **API Key**: Enter your API key for the AI service
 
-3. **Model Name**: Specify the model to use
-   - OpenAI: `gpt-3.5-turbo` or `gpt-4`
-   - Red Hat Granite: `granite-3-3-8b-instruct`
-   - Others: Check service documentation
+3. Click **"Save Configuration"** to enable AI features
 
-4. Click **"Test AI Connection"** to verify everything works
+### Step 3: Try the Built-in Scenarios
+The template automatically loads these scenarios:
+- **Enterprise Software Sales** - Practice B2B sales conversations
+- **Network Troubleshooting** - Systematic IT problem diagnosis
+- **Customer Service** - Handle difficult customer situations
 
-### Step 3: Try the Demo
-1. Click **"Use Demo Scenario"** to load the built-in customer service example
-2. Review the scenario overview and learning objectives
-3. Click **"Start Simulation"** to begin
-4. Follow the conversation phases and see how the system works
+1. Click on any scenario to start
+2. Choose your strategic approach in the pre-assessment
+3. Practice conversation skills with the AIpersona
+4. Get real-time coaching and feedback
 
 ### Step 4: Load Custom Scenarios
-1. Click **"Scenario Config File"** and select one of the JSON files from `example_scenarios/`:
-   - `sales_training.json` - Enterprise software sales
-   - `technical_troubleshooting.json` - Network diagnostics
-   - `customer_service.json` - Billing dispute resolution
-
-2. Click **"Load Scenario"** to import it
-3. Start the simulation and experience different training types
+1. Place your JSON scenario files in the `example_scenarios/` directory
+2. Refresh the page to automatically load new scenarios
+3. The template supports multiple JSON formats and will normalize them automatically
 
 ## Creating Your First Custom Scenario
 
@@ -44,13 +41,23 @@
 2. Change the title, description, and objectives to match your needs
 3. Modify the AI prompts in each phase for your specific context
 4. Update the success criteria and starting messages
-5. Save with a new filename and load it in the template
+5. Save with a new filename in the `example_scenarios/` directory
+6. Refresh the page to automatically load your new scenario
 
 ### Option 2: Use the Quick Reference
 1. Open `docs/Quick_Scenario_Reference.md`
 2. Copy the template structure
 3. Fill in your specific content following the examples
-4. Save as a JSON file and load it in the template
+4. Save as a JSON file in the `example_scenarios/` directory
+5. The template will automatically detect and load it
+
+### Required JSON Structure
+Your scenario JSON must include:
+- **`pre_assessment`** node with strategic approach choices
+- **`ai_mode`** node to transition to conversation
+- **`phases`** array with conversation phases
+- **`aiPersonality`** description of the AI character
+- **`conversationPhases`** with AI prompts and success criteria
 
 ## Understanding the Simulation Flow
 
@@ -68,8 +75,8 @@ Each simulation consists of 3-5 phases:
 - Learners must accomplish objectives within the limit
 
 ### AI Analysis
-- After each phase, AI analyzes the learner's performance
-- Provides grades (A-F) and specific feedback
+- After each phase, AIcoach analyzes the learner's performance
+- Provides confidence levels (High/Medium/Low) and specific feedback
 - Offers suggestions for improvement
 - Final comprehensive analysis at the end
 

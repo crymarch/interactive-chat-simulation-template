@@ -73,5 +73,20 @@
             ],
             "startingMessage": "Okay, based on your analysis, what do you think we should do to fix this?"
         }
-    ]
+    ],
+    "nodes": {
+        "pre_assessment": {
+            "text": "<strong>Network Connectivity Troubleshooting</strong><br><br><strong>Pre-assessment</strong><br><br>You're preparing to troubleshoot a network connectivity issue. The system administrator has reported that users in the marketing department can't access the internet, but other departments seem fine. Choose your approach:<br><br><strong>Approach A: Systematic Diagnosis</strong> Start with broad questions about scope and timing, then narrow down to specific technical details.<br><br><strong>Approach B: Technical Deep Dive</strong> Jump straight into network configuration and technical diagnostics.<br><br><strong>Approach C: User-Centric</strong> Focus on user experience and business impact first, then move to technical details.",
+            "choices": [
+                { "text": "Choose Approach A: Systematic Diagnosis", "next": "ai_mode", "choiceId": "systematic_approach" },
+                { "text": "Choose Approach B: Technical Deep Dive", "next": "ai_mode", "choiceId": "technical_approach" },
+                { "text": "Choose Approach C: User-Centric", "next": "ai_mode", "choiceId": "user_centric_approach" }
+            ]
+        },
+        "ai_mode": {
+            "text": "Perfect! You've chosen your troubleshooting approach. Now let's start working with the system administrator to diagnose the network issue.",
+            "aiConversation": true,
+            "choices": []
+        }
+    }
 }
